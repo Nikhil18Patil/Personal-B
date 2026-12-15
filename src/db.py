@@ -7,9 +7,20 @@ from .config import get_settings
 
 settings = get_settings()
 
+
+def _normalize_url(url: str) -> str:
+    """postgres:// or postgresql:// -> explicit psycopg 3 driver."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
+_url = _normalize_url(settings.database_url)
 engine = create_engine(
-    settings.database_url,
-    connect_args={"check_same_thread": False} if settings.database_url.startswith("sqlite") else {},
+    _url,
+    pool_pre_ping=True,
+    connect_args={"check_same_thread": False} if _url.startswith("sqlite") else {},
 )
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 

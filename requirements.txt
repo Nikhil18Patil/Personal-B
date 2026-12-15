@@ -6,7 +6,7 @@ pyjwt>=2.8
 cryptography>=42
 pydantic-settings>=2.3
 python-dotenv>=1.0
-psycopg2-binary>=2.9   # only needed if DATABASE_URL is Postgres
+psycopg[binary]>=3.1
 
 # plugins / agent
 langchain-groq
